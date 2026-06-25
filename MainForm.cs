@@ -16,6 +16,8 @@ public sealed class MainForm : Form
     private readonly Label _statusLabel;
     private readonly Label _summaryLabel;
     private readonly Button _newSentenceButton;
+    private readonly Button  _resetButton;
+    private readonly Button _testOnlyButton;
 
     public MainForm(TypingProgress progress, ProgressRepository repository, SentenceProvider sentenceProvider)
     {
@@ -86,17 +88,39 @@ public sealed class MainForm : Form
             Text = "Nowe zdanie"
         };
 
+        _resetButton = new Button
+        {
+            Left = 280,
+            Top = 290,
+            Width = 100,
+            Height = 35,
+            Text = "Reset"
+        };
+
+        _testOnlyButton = new Button
+        {
+            Left = 400,
+            Top = 290,
+            Width = 100,
+            Height = 35,
+            Text = "Test"
+        };
+
         Controls.Add(titleLabel);
         Controls.Add(_sentenceBox);
         Controls.Add(_inputBox);
         Controls.Add(_statusLabel);
         Controls.Add(_summaryLabel);
         Controls.Add(_newSentenceButton);
-
+        Controls.Add(_resetButton);
+        Controls.Add(_testOnlyButton);
+        
         _inputBox.TextChanged += OnInputChanged;
         _newSentenceButton.Click += OnNewSentenceClicked;
         FormClosing += OnFormClosing;
-
+        _resetButton.Click += ResetStats;
+        _testOnlyButton.Click += TestSetButton;
+        
         sentenceProvider.InitializeSentences(30);
         InitializeState();
     }
@@ -258,4 +282,35 @@ public sealed class MainForm : Form
         _sentenceBox.SelectionColor = Color.Black;
         _sentenceBox.SelectionBackColor = Color.White;
     }
+
+    private void ResetStats(object? sender, EventArgs e)
+    {
+        _repository.Reset();
+        _progress.CompletedSentences = 0;
+        _progress.TotalCharsTyped = 0;
+        _progress.TotalErrors = 0;
+        _progress.BestWpm = 0;
+        _progress.CurrentSentence = _sentenceProvider.GetRandomSentence();
+        _progress.CurrentInput = string.Empty;
+        _previousInput = string.Empty;
+        _mistakesInCurrentSentence = 0;
+        _inputBox.Text = string.Empty;
+        _stopwatch.Reset();
+        UpdateSentenceHighlight();
+        _statusLabel.Text = "Postep zostal zresetowany.";
+        UpdateSummary();
+        _repository.Save(_progress);
+    }
+
+    private void TestSetButton(object? sender, EventArgs e)
+    {
+        _sentenceProvider.TestSentences();
+        _progress.CurrentSentence = _sentenceProvider.GetRandomSentence();
+        _progress.CurrentInput = string.Empty;
+        _previousInput = string.Empty;
+        _mistakesInCurrentSentence = 0;
+        _inputBox.Text = string.Empty;
+        UpdateSentenceHighlight();
+    }
 }
+

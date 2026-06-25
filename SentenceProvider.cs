@@ -31,6 +31,14 @@ public sealed class SentenceProvider
             _sentences.Add(quote);
         }
     }
+
+    public void TestSentences()
+    {
+        for (var i = 0; i < _sentences.Count; i++)
+        {
+            _sentences[i] = "test";
+        }
+    }
     
     public string GetRandomSentence()
     {

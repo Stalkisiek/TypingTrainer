@@ -36,4 +36,12 @@ public sealed class ProgressRepository
         });
         File.WriteAllText(_filePath, json);
     }
+    
+    public void Reset()
+    {
+        if (File.Exists(_filePath))
+        {
+            File.Delete(_filePath);
+        }
+    }
 }
